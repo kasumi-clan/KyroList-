@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📋 Quản lý danh sách</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;min-height:100vh;background:#0a0a1a;padding:20px;display:flex;flex-direction:column;align-items:center;overflow-x:hidden}
+
+/* BACKGROUND BLUE-BLACK */
+.bg-wrap{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.bg-grad{position:absolute;inset:-50%;background:radial-gradient(ellipse at 30% 40%,rgba(59,130,246,0.25) 0%,transparent 55%),radial-gradient(ellipse at 70% 60%,rgba(37,99,235,0.15) 0%,transparent 45%),radial-gradient(ellipse at 50% 100%,rgba(30,58,138,0.3) 0%,transparent 50%),#0a0a1a;animation:bgFloat 20s ease-in-out infinite alternate}
+@keyframes bgFloat{0%{transform:translate(0,0)scale(1)}50%{transform:translate(-1%,0.5%)scale(1.01)}100%{transform:translate(1%,-0.5%)scale(1.02)}}
+
+.bubble{position:absolute;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(59,130,246,0.08),rgba(37,99,235,0.02));border:1px solid rgba(59,130,246,0.04);animation:bubbleFloat 18s ease-in-out infinite;pointer-events:none}
+.bubble:nth-child(1){width:350px;height:350px;top:-80px;left:-100px;animation-delay:0s}
+.bubble:nth-child(2){width:250px;height:250px;bottom:-50px;right:-60px;animation-delay:-5s}
+.bubble:nth-child(3){width:180px;height:180px;top:30%;left:60%;animation-delay:-10s}
+.bubble:nth-child(4){width:120px;height:120px;top:15%;left:15%;animation-delay:-15s}
+@keyframes bubbleFloat{0%{transform:translate(0,0)scale(1)}25%{transform:translate(40px,-50px)scale(1.1)}50%{transform:translate(-30px,30px)scale(0.9)}75%{transform:translate(50px,40px)scale(1.05)}100%{transform:translate(0,0)scale(1)}}
+
+.sparkle{position:absolute;width:4px;height:4px;background:linear-gradient(135deg,#60a5fa,#3b82f6);border-radius:50%;opacity:0;animation:sparkleAnim 3.5s ease-in-out infinite}
+.sparkle:nth-child(5){top:12%;left:20%;animation-delay:0.3s;width:5px;height:5px}
+.sparkle:nth-child(6){top:30%;left:78%;animation-delay:1.2s}
+.sparkle:nth-child(7){top:50%;left:12%;animation-delay:2s;width:5px;height:5px}
+.sparkle:nth-child(8){top:70%;left:82%;animation-delay:0.7s}
+.sparkle:nth-child(9){top:88%;left:35%;animation-delay:2.5s;width:5px;height:5px}
+.sparkle:nth-child(10){top:8%;left:50%;animation-delay:1.6s}
+@keyframes sparkleAnim{0%,100%{opacity:0;transform:scale(0)rotate(0deg)}50%{opacity:1;transform:scale(1.5)rotate(180deg)}}
+
+/* HEADER */
+.header{position:relative;z-index:1;width:100%;max-width:1200px;display:flex;justify-content:space-between;align-items:center;padding:8px 4px 20px;border-bottom:1px solid rgba(255,255,255,0.04);margin-bottom:24px}
+.header h1{font-size:1.6rem;font-weight:800;background:linear-gradient(135deg,#93c5fd,#60a5fa,#3b82f6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-0.5px}
+.auth-area{display:flex;align-items:center;gap:10px}
+.status{color:rgba(255,255,255,0.3);font-size:.75rem;font-weight:500;background:rgba(255,255,255,0.02);padding:6px 14px;border-radius:20px;border:1px solid rgba(255,255,255,0.03)}
+.status strong{color:rgba(255,255,255,0.5)}
+
+.btn-login{background:linear-gradient(135deg,#1e293b,#0f172a);color:#60a5fa;padding:8px 22px;border:1px solid rgba(96,165,250,0.12);border-radius:22px;font-weight:600;font-size:.8rem;cursor:pointer;transition:all .3s;font-family:inherit}
+.btn-login:hover{background:linear-gradient(135deg,#1e293b,#1e1b4b);border-color:rgba(96,165,250,0.25);transform:scale(1.03);box-shadow:0 4px 30px rgba(59,130,246,0.08)}
+.btn-logout{background:rgba(255,70,70,0.05);color:#ff6b6b;padding:8px 22px;border:1px solid rgba(255,70,70,0.06);border-radius:22px;font-weight:600;font-size:.8rem;cursor:pointer;transition:all .3s;font-family:inherit}
+.btn-logout:hover{background:rgba(255,70,70,0.1);transform:scale(1.03)}
+
+/* MODAL */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(20px);z-index:999;align-items:center;justify-content:center}
+.modal.active{display:flex}
+.modal-box{background:rgba(15,23,42,0.92);backdrop-filter:blur(40px);padding:36px 40px;border-radius:32px;border:1px solid rgba(255,255,255,0.04);max-width:380px;width:90%;box-shadow:0 30px 80px rgba(0,0,0,0.5);animation:slideUp .35s cubic-bezier(.16,1,.3,1)}
+@keyframes slideUp{0%{opacity:0;transform:translateY(20px)scale(.96)}100%{opacity:1;transform:translateY(0)scale(1)}}
+.modal-box h2{font-size:1.5rem;font-weight:700;text-align:center;background:linear-gradient(135deg,#60a5fa,#3b82f6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.modal-box .sub{color:rgba(255,255,255,0.2);text-align:center;font-size:.8rem;margin-bottom:20px}
+.modal-box label{color:rgba(255,255,255,0.2);font-size:.7rem;font-weight:600;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.8px}
+.modal-box input{width:100%;padding:12px 16px;border-radius:16px;border:1px solid rgba(255,255,255,0.03);background:rgba(255,255,255,0.02);color:#fff;font-size:.95rem;outline:none;margin-bottom:14px;font-family:inherit}
+.modal-box input:focus{border-color:rgba(96,165,250,0.15)}
+.modal-box input::placeholder{color:rgba(255,255,255,0.05)}
+.modal-box .btn-submit{width:100%;padding:13px;border:none;border-radius:16px;background:linear-gradient(135deg,#1e293b,#0f172a);color:#60a5fa;font-weight:700;font-size:.95rem;cursor:pointer;transition:all .3s;font-family:inherit;border:1px solid rgba(96,165,250,0.06)}
+.modal-box .btn-submit:hover{background:linear-gradient(135deg,#1e293b,#1e1b4b);transform:scale(1.01);box-shadow:0 4px 30px rgba(59,130,246,0.05)}
+.modal-box .error{color:#ff6b6b;font-size:.8rem;text-align:center;margin-top:10px;min-height:20px}
+
+/* GRID */
+.grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;max-width:1400px;width:100%}
+
+/* CARD - KHÔNG ANIMATION */
+.list-card{background:rgba(255,255,255,0.02);backdrop-filter:blur(16px);border-radius:24px;border:1px solid rgba(255,255,255,0.03);padding:20px 18px 24px;box-shadow:0 8px 32px rgba(0,0,0,0.15);transition:transform .35s cubic-bezier(.16,1,.3,1)}
+.list-card:hover{transform:translateY(-4px);box-shadow:0 12px 48px rgba(0,0,0,0.2)}
+
+/* DANH SÁCH ĐEN */
+.list-black .list-title{color:#f1f5f9}
+.list-black .list-items li{color:rgba(255,255,255,0.7);border-left-color:rgba(255,255,255,0.04)}
+.list-black{background:rgba(0,0,0,0.2);border-left:3px solid rgba(255,255,255,0.06)}
+
+/* DANH SÁCH TRẮNG */
+.list-white .list-title{color:#f1f5f9}
+.list-white .list-items li{color:rgba(255,255,255,0.7);border-left-color:rgba(255,255,255,0.04)}
+.list-white{background:rgba(255,255,255,0.04);border-left:3px solid rgba(255,255,255,0.06)}
+
+/* DANH SÁCH FAVOR - VÀNG */
+.list-favor .list-title{color:#fbbf24}
+.list-favor .list-items li{color:rgba(255,255,255,0.7);border-left-color:rgba(251,191,36,0.08)}
+.list-favor{background:rgba(251,191,36,0.03);border-left:3px solid rgba(251,191,36,0.12)}
+
+/* DANH SÁCH VỢ BUBU - HỒNG */
+.list-wife .list-title{color:#f472b6}
+.list-wife .list-items li{color:rgba(255,255,255,0.7);border-left-color:rgba(244,114,182,0.08)}
+.list-wife{background:rgba(244,114,182,0.03);border-left:3px solid rgba(244,114,182,0.12)}
+
+/* CHUNG */
+.list-title{font-size:1.2rem;font-weight:700;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.03);display:flex;align-items:center;gap:10px}
+.list-title .badge{font-size:.6rem;font-weight:600;background:rgba(255,255,255,0.03);padding:2px 10px;border-radius:20px;color:rgba(255,255,255,0.15)}
+.list-items{list-style:none;padding:0;margin:0 0 10px 0;min-height:50px}
+.list-items li{padding:6px 12px;margin-bottom:3px;background:rgba(255,255,255,0.01);border-radius:10px;border-left:2px solid rgba(255,255,255,0.02);font-size:.9rem;font-weight:400;display:flex;justify-content:space-between;align-items:center}
+.list-items li .delete-btn{background:0;border:0;color:rgba(255,255,255,0.04);cursor:pointer;font-size:1rem;padding:0 4px;transition:color .2s}
+.list-items li .delete-btn:hover{color:#ff6b6b}
+
+.privilege-section{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.02)}
+.privilege-title{font-size:.7rem;font-weight:600;color:rgba(255,255,255,0.12);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.privilege-title .badge-pri{font-size:.5rem;font-weight:600;background:rgba(255,255,255,0.02);padding:1px 8px;border-radius:20px;color:rgba(255,255,255,0.05)}
+.privilege-items{list-style:none;padding:0;margin:0 0 8px 0;min-height:25px}
+.privilege-items li{color:rgba(255,255,255,0.3);padding:4px 10px;margin-bottom:2px;background:rgba(255,215,0,0.01);border-radius:8px;border-left:2px solid rgba(255,215,0,0.02);font-size:.8rem;font-weight:300;display:flex;justify-content:space-between;align-items:center}
+.privilege-items li .delete-btn{background:0;border:0;color:rgba(255,255,255,0.02);cursor:pointer;font-size:.9rem;padding:0 4px}
+.privilege-items li .delete-btn:hover{color:#ff6b6b}
+
+.input-group{display:flex;gap:6px}
+.input-group input{flex:1;padding:8px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.02);background:rgba(255,255,255,0.01);color:#fff;font-size:.85rem;font-weight:400;outline:none;font-family:inherit}
+.input-group input:disabled{opacity:0.1;cursor:not-allowed}
+.input-group input::placeholder{color:rgba(255,255,255,0.04)}
+.input-group input:focus{border-color:rgba(255,255,255,0.05)}
+.input-group button{padding:8px 16px;border:none;border-radius:12px;background:rgba(255,255,255,0.015);color:rgba(255,255,255,0.2);font-weight:600;font-size:.8rem;cursor:pointer;transition:all .2s;font-family:inherit;white-space:nowrap}
+.input-group button:disabled{opacity:0.05;cursor:not-allowed;transform:none!important}
+.input-group button:not(:disabled):hover{background:rgba(255,255,255,0.03);transform:scale(1.03)}
+.list-black .input-group button:not(:disabled){color:#f1f5f9}
+.list-white .input-group button:not(:disabled){color:#f1f5f9}
+.list-favor .input-group button:not(:disabled){color:#fbbf24}
+.list-wife .input-group button:not(:disabled){color:#f472b6}
+
+.lock-badge{display:none;font-size:.5rem;color:rgba(255,255,255,0.02);margin-left:auto}
+.list-card.locked .lock-badge{display:inline-block}
+.list-card.locked .delete-btn{display:none}
+.input-pri{margin-top:5px}
+
+@media(max-width:640px){.header h1{font-size:1.3rem}.header{padding:4px 0 14px}.grid{grid-template-columns:1fr;gap:14px}.list-title{font-size:1rem}.modal-box{padding:24px 18px}}
+</style>
+</head>
+<body>
+
+<!-- BACKGROUND BLUE-BLACK -->
+<div class="bg-wrap">
+<div class="bg-grad"></div>
+<div class="bubble"></div><div class="bubble"></div><div class="bubble"></div><div class="bubble"></div>
+<div class="sparkle"></div><div class="sparkle"></div><div class="sparkle"></div>
+<div class="sparkle"></div><div class="sparkle"></div><div class="sparkle"></div>
+</div>
+
+<header class="header">
+<h1>📋 Quản lý danh sách</h1>
+<div class="auth-area">
+<span class="status" id="statusDisplay">🔒 <strong>Khách</strong></span>
+<button class="btn-login" id="loginBtn" onclick="openModal()">Đăng nhập</button>
+<button class="btn-logout" id="logoutBtn" onclick="logout()" style="display:none;">Đăng xuất</button>
+</div>
+</header>
+
+<div class="modal" id="loginModal">
+<div class="modal-box">
+<h2>🔐 Đăng nhập</h2>
+<p class="sub">Nhập tài khoản để quản lý</p>
+<label>Tài khoản</label>
+<input type="text" id="usernameInput" placeholder="Nhập tài khoản..." autocomplete="off">
+<label>Mật khẩu</label>
+<input type="password" id="passwordInput" placeholder="Nhập mật khẩu..." autocomplete="off">
+<button class="btn-submit" onclick="login()">Đăng nhập</button>
+<div class="error" id="loginError"></div>
+</div>
+</div>
+
+<div class="grid" id="app"></div>
+
+<script>
+const VALID_USER='GODLY',VALID_PASS='GodlyPass123',KEY='listDataV3';
+let data={}, isLoggedIn=false;
+const def={black:{members:['Nguyễn Văn A','Trần Thị B'],privileges:['Cấm vào VIP','Không bình luận']},white:{members:['Lê Văn C','Phạm Thị D'],privileges:['Ưu tiên hỗ trợ','Giảm 10%']},favor:{members:['Hoàng Văn E','Vũ Thị F'],privileges:['Quà sinh nhật','Sự kiện đặc biệt']},wife:{members:['Bubu 1','Bubu 2'],privileges:['Chiều chuộng','Ăn sáng free']}};
+
+function load(){
+ let s=localStorage.getItem(KEY);
+ if(s){try{data=JSON.parse(s);['black','white','favor','wife'].forEach(k=>{if(!data[k])data[k]={members:[],privileges:[]};if(!data[k].members)data[k].members=[];if(!data[k].privileges)data[k].privileges=[];});return;}catch(e){}}
+ data=JSON.parse(JSON.stringify(def));save();
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));}
+function esc(t){let d=document.createElement('div');d.textContent=t;return d.innerHTML;}
+
+function render(){
+ let app=document.getElementById('app');app.innerHTML='';
+ let cfg=[
+  {key:'black',label:'Danh sách đen',color:'black'},
+  {key:'white',label:'Danh sách trắng',color:'white'},
+  {key:'favor',label:'Favor',color:'favor'},
+  {key:'wife',label:'Vợ Bubu',color:'wife'}
+ ];
+ let colors=['#f1f5f9','#f1f5f9','#fbbf24','#f472b6'];
+ cfg.forEach((c,i)=>{
+  let list=data[c.key]||{members:[],privileges:[]}, mem=list.members||[], pri=list.privileges||[];
+  let card=document.createElement('div');card.className=`list-card list-${c.color} locked`;card.dataset.list=c.key;
+  let mh=mem.map((n,i)=>`<li><span>${esc(n)}</span>${isLoggedIn?`<button class="delete-btn" onclick="del('${c.key}','members',${i})">✕</button>`:''}</li>`).join('');
+  let ph=pri.map((p,i)=>`<li><span>🔹 ${esc(p)}</span>${isLoggedIn?`<button class="delete-btn" onclick="del('${c.key}','privileges',${i})">✕</button>`:''}</li>`).join('');
+  card.innerHTML=`
+<div class="list-title"><span style="font-weight:900;font-size:1.1rem;color:${colors[i]}">LIST</span> ${c.label}<span class="badge">${mem.length}</span><span class="lock-badge">🔒</span></div>
+<ul class="list-items">${mh}</ul>
+<div class="input-group"><input type="text" placeholder="Thêm tên..." id="input-${c.key}" disabled><button onclick="add('${c.key}','members')" disabled>Thêm</button></div>
+<div class="privilege-section"><div class="privilege-title">⚡ Đặc quyền <span class="badge-pri">${pri.length}</span></div>
+<ul class="privilege-items">${ph}</ul>
+<div class="input-group input-pri"><input type="text" placeholder="Thêm đặc quyền..." id="input-pri-${c.key}" disabled><button onclick="add('${c.key}','privileges')" disabled>Thêm</button></div>
+</div>`;
+  app.appendChild(card);
+ });
+ updateUI();
+}
+
+function add(type,field){
+ if(!isLoggedIn){alert('Vui lòng đăng nhập!');return;}
+ let id=field=='members'?`input-${type}`:`input-pri-${type}`;
+ let inp=document.getElementById(id), val=inp.value.trim();
+ if(!val){alert('Vui lòng nhập nội dung!');return;}
+ data[type][field].push(val);save();inp.value='';render();
+}
+function del(type,field,index){
+ if(!isLoggedIn)return;
+ if(confirm(`Xoá "${data[type][field][index]}"?`)){data[type][field].splice(index,1);save();render();}
+}
+
+function openModal(){document.getElementById('loginModal').classList.add('active');document.getElementById('usernameInput').value='';document.getElementById('passwordInput').value='';document.getElementById('loginError').textContent='';setTimeout(()=>document.getElementById('usernameInput').focus(),100);}
+function closeModal(){document.getElementById('loginModal').classList.remove('active');}
+function login(){
+ let u=document.getElementById('usernameInput').value.trim(), p=document.getElementById('passwordInput').value.trim();
+ if(u===VALID_USER&&p===VALID_PASS){isLoggedIn=true;closeModal();render();updateUI();}else{document.getElementById('loginError').textContent='❌ Sai tài khoản hoặc mật khẩu!';document.getElementById('passwordInput').value='';document.getElementById('passwordInput').focus();}
+}
+function logout(){if(confirm('Đăng xuất?')){isLoggedIn=false;render();updateUI();}}
+
+function updateUI(){
+ let s=document.getElementById('statusDisplay'), lb=document.getElementById('loginBtn'), lo=document.getElementById('logoutBtn');
+ if(isLoggedIn){s.innerHTML='🔓 <strong>Admin</strong>';lb.style.display='none';lo.style.display='inline-block';}else{s.innerHTML='🔒 <strong>Khách</strong>';lb.style.display='inline-block';lo.style.display='none';}
+ document.querySelectorAll('.list-card').forEach(c=>{
+  let type=c.dataset.list, inputs=c.querySelectorAll('.input-group input'), btns=c.querySelectorAll('.input-group button');
+  if(isLoggedIn){c.classList.remove('locked');inputs.forEach(i=>i.disabled=false);btns.forEach(b=>b.disabled=false);}else{c.classList.add('locked');inputs.forEach(i=>i.disabled=true);btns.forEach(b=>b.disabled=true);}
+ });
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('loginModal').classList.contains('active'))closeModal();});
+document.getElementById('loginModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+document.getElementById('passwordInput').addEventListener('keypress',e=>{if(e.key==='Enter')login();});
+document.getElementById('usernameInput').addEventListener('keypress',e=>{if(e.key==='Enter')document.getElementById('passwordInput').focus();});
+document.addEventListener('keypress',e=>{
+ if(e.target.tagName==='INPUT'&&e.target.id.startsWith('input-')&&e.key==='Enter'&&!e.target.disabled){
+  let id=e.target.id;
+  if(id.startsWith('input-pri-')){let type=id.replace('input-pri-','');add(type,'privileges');}
+  else{let type=id.replace('input-','');add(type,'members');}
+ }
+});
+
+load();render();updateUI();
+</script>
+</body>
+</html>
